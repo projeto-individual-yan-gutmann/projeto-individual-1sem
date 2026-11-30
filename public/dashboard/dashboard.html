@@ -139,8 +139,6 @@
       colorLight: "#ffffff"
   });
 
-  var ENDERECO_PUBLICO = "http://10.18.32.32:8080";
-
   // PUXAR A FUNCAO DE GERACAO DE LINK
   botaoGerar.onclick = function () {
       botaoGerar.textContent = "GERANDO...";
@@ -154,7 +152,7 @@
 
           if (resposta.ok) {
               resposta.json().then(function (resultado) {
-                  var link = `${ENDERECO_PUBLICO}/avaliar.html?codigo=${resultado.codigo}`;
+                  var link = `${window.location.origin}/avaliar.html?codigo=${resultado.codigo}`;
                   textoLink.textContent = link;
                   qrcode.makeCode(link);
                   botaoCopiar.textContent = "COPIAR LINK";
