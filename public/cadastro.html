@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadastro | Vôlei</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="pagina-auth">
+  <main class="auth">
+    <div class="caixa-auth larga">
+      <div class="cartao">
+        <a class="volta-inicio" href="index.html" aria-label="Voltar ao início">
+          <img src="imagens/2a97ea96fab3d3ee7fd321038cc26297-removebg-preview-removebg-preview.png" alt="">
+        </a>
+
+        <h1 class="titulo-auth">ENTRE PARA <span>O TIME</span></h1>
+        <p class="texto-auth">Crie sua conta em poucos segundos e comece a juntar histórias na quadra e na areia.</p>
+
+        <form id="form-cadastro" novalidate>
+          <div class="grade">
+            <div class="campo inteiro">
+              <label for="cad-nome">Nome completo</label>
+              <input type="text" id="ipt_nome" placeholder="Como você se chama?" autocomplete="name">
+            </div>
+
+            <div class="campo">
+              <label for="cad-email">E-mail</label>
+              <input type="email" id="ipt_email" placeholder="voce@email.com" autocomplete="email">
+            </div>
+
+            <div class="campo">
+              <label for="cad-posicao">Posição favorita</label>
+              <select id="slc_posicao">
+                <option value="">Escolha uma posição</option>
+                <option value="levantador">Levantador</option>
+                <option value="ponteiro">Ponteiro</option>
+                <option value="central">Central</option>
+                <option value="oposto">Oposto</option>
+                <option value="libero">Líbero</option>
+                <option value="nao-sei">Ainda não sei</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="cad-senha">Senha</label>
+              <input type="password" id="ipt_senha" placeholder="Crie uma senha" autocomplete="new-password">
+            </div>
+
+            <div class="campo">
+              <label for="cad-confirma">Confirmar senha</label>
+              <input type="password" id="cad-confirma" placeholder="Repita a senha" autocomplete="new-password">
+            </div>
+          </div>
+
+          <button type="submit" class="botao-q botao-largo">CRIAR CONTA</button>
+        </form>
+
+        <p class="troca">Já tem conta? <a class="link-auth" href="login.html">Faça login</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+  function cadastrar(evento) {
+
+    var nomeVar = ipt_nome.value;
+    var emailVar = ipt_email.value;
+    var posicaoVar = slc_posicao.value;
+    var senhaVar = ipt_senha.value;
+
+
+      evento.preventDefault();
+
+      fetch("/usuarios/cadastrar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+              nomeServer: nomeVar,
+              emailServer: emailVar,
+              posicaoServer: posicaoVar,
+              senhaServer: senhaVar,
+          })
+      }).then(function (resposta) {
+        console.log("resposta: ", resposta);
+
+          if (resposta.ok) {
+              window.location = "login.html";
+          } else {
+              resposta.text().then(function (texto) {
+                  alert(texto);
+              });
+          }
+      });
+  }
+
+  document.getElementById("form-cadastro").onsubmit = cadastrar;
+  </script>
+</body>
+</html>

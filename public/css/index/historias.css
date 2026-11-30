@@ -1,0 +1,37 @@
+/* historias */
+.historias .quadro { aspect-ratio: 1016 / 1196; }
+.gal { border-radius: .0cqw; box-shadow: 0 .8cqw 2cqw rgba(18, 40, 107, .18); }
+.g1 { left: 2%; top: 7.5%; width: 28.5%; }
+.g2 { left: 31.9%; top: 2.4%; width: 20.2%; }
+.g3 { left: 4.7%; top: 30.4%; width: 19.2%; }
+.g4 { left: 28%; top: 26.8%; width: 26.4%; }
+.g5 { left: 27%; top: 50.6%; width: 28.5%; }
+.g6 { left: 4.7%; top: 57.8%; width: 20.3%; }
+.g7 { left: 31.6%; top: 68.8%; width: 19.2%; }
+.g8 { left: 4.7%; top: 79.3%; width: 24.3%; }
+.fixo { left: 55%; top: 0; width: 45%; height: 100%; padding-top: 3.5cqw; }
+.cola { position: sticky; top: 130px; z-index: 2; padding-right: 3.3%; padding-bottom: 10cqw; }
+.perso4 { position: absolute; left: 4.4%; top: 8.2cqw; width: 18.4%; }
+.titulo-c { font-size: 5.9cqw; line-height: 1.03; text-align: right; color: var(--tinta); }
+.texto-c { margin: 2.8cqw 0 0 auto; width: 95%; font-size: 1.75cqw; line-height: 1.4; text-align: right; color: var(--tinta); }
+
+@media (max-width: 760px) {
+  .historias .quadro {
+    aspect-ratio: auto;
+    container-type: normal;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 48px 20px 48px;
+    text-align: center;
+  }
+  .historias .quadro > * { position: static; width: auto; max-width: 100%; }
+  .historias .quadro > .fixo { order: -1; width: 100%; height: auto; padding: 0; margin-bottom: 12px; }
+  .cola { position: static; padding: 0; }
+  .cola .perso4 { position: static; width: 90px; margin: 0 auto 12px; }
+  .cola .titulo-c, .cola .texto-c { width: auto; margin: 0; font-size: 11vw; line-height: 1.15; text-align: center; }
+  .cola .texto-c { margin-top: 18px; font-size: 15px; line-height: 1.45; }
+}

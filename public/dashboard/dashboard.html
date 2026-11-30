@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body class="painel-pagina">
+  <aside class="lateral" aria-label="Perfil e menu">
+    <a class="lateral-logo" href="../index.html" aria-label="Voltar ao início">
+      <img src="../imagens/2a97ea96fab3d3ee7fd321038cc26297-removebg-preview-removebg-preview.png" alt="">
+      <span>VÔLEI</span>
+    </a>
+
+    <div class="perfil">
+      <div class="avatar">
+        <img src="../imagens/adesivos/hinata-bola.webp" alt="Avatar da jogadora">
+      </div>
+      <p class="perfil-nome" id="perfil-nome"></p>
+      <span class="posicao" id="perfil-posicao"></span>
+    </div>
+
+    <nav class="menu-lateral" aria-label="Menu do painel">
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="dashboard.html" aria-current="page">Meu painel</a></li>
+        <li><a href="../index.html">Voltar ao site</a></li>
+      </ul>
+      <ul>
+        <li><a href="../login.html" onclick="sessionStorage.clear()">Sair</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="conteudo">
+    <div class="conteudo-miolo">
+      <header class="topo-painel">
+        <div class="topo-texto">
+          <h1 class="titulo-painel" id="titulo-painel"></h1>
+          <p class="texto-painel">Veja como seus colegas de partida avaliam o seu jogo. Essas notas virão das avaliações enviadas por um link compartilhável.</p>
+        </div>
+        <div class="radar-acao">
+          <button type="button" class="botao-q" id="gerar-avaliacao">GERAR AVALIAÇÃO</button>
+        </div>
+      </header>
+
+      <section class="kpis" aria-label="Resumo das avaliações">
+        <article class="kpi kpi-destaque">
+          <h2>Média geral</h2>
+          <p class="kpi-valor" id="kpi-media"></p>
+          <p class="kpi-nota" id="kpi-media-nota"></p>
+        </article>
+        <article class="kpi">
+          <h2>Avaliações recebidas</h2>
+          <p class="kpi-valor" id="kpi-qtd"></p>
+          <p class="kpi-nota">notas enviadas por colegas</p>
+        </article>
+        <article class="kpi">
+          <h2>Fundamento destaque</h2>
+          <p class="kpi-valor" id="kpi-destaque"></p>
+          <p class="kpi-nota" id="kpi-destaque-nota"></p>
+        </article>
+      </section>
+
+      <div class="grade-graficos">
+        <div class="caixa-radar">
+          <section class="card card-radar" aria-labelledby="titulo-radar">
+            <h2 class="titulo-card" id="titulo-radar">SEU RADAR DE FUNDAMENTOS</h2>
+            <p class="texto-card">Notas de 0 a 10 que seus colegas dão para cada fundamento do vôlei.</p>
+            <div class="grafico grafico-radar">
+              <div class="caixa-canvas"><canvas id="radar" role="img" aria-label="Gráfico de radar com a média de cada fundamento."></canvas></div>
+            </div>
+            <p class="insight" id="insight-radar"></p>
+          </section>
+        </div>
+
+        <section class="card card-linha" aria-labelledby="titulo-linha">
+          <h2 class="titulo-card" id="titulo-linha">EVOLUÇÃO DA SUA MÉDIA</h2>
+          <p class="texto-card">Média geral das avaliações recebidas em cada mês.</p>
+          <div class="grafico grafico-linha">
+            <div class="caixa-canvas"><canvas id="linha" role="img" aria-label="Gráfico de linha da média geral por mês."></canvas></div>
+          </div>
+          <p class="insight" id="insight-linha"></p>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <div class="modal" id="modal-avaliacao">
+    <div class="modal-quadro">
+      <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <button type="button" class="modal-fechar" id="modal-fechar" aria-label="Fechar">&times;</button>
+        <h2 class="titulo-card" id="modal-titulo">NOVA AVALIAÇÃO</h2>
+        <p class="texto-card">Peça para um colega escanear o QR code ou envie o link. Ele vale para uma avaliação só.</p>
+        <div class="modal-qr" id="qrcode"></div>
+        <p class="modal-link" id="modal-link"></p>
+        <button type="button" class="botao-q" id="modal-copiar">COPIAR LINK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+  // VERIFICACAO SE TEM ALGUEM LOGADO
+  var idUsuario = sessionStorage.ID_USUARIO;
+  if (idUsuario == undefined) {
+      window.location = "../login.html";
+  }
+
+  var fundamentos = ["Saque", "Recepção", "Levantamento", "Ataque", "Bloqueio", "Defesa"];
+  var mesesCurtos = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  var mesesLongos = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  var posicoes = {
+      "levantador": "LEVANTADOR",
+      "ponteiro": "PONTEIRO",
+      "central": "CENTRAL",
+      "oposto": "OPOSTO",
+      "libero": "LÍBERO",
+      "nao-sei": "JOGADOR"
+  };
+
+  // JANELA DO QRCODE
+  var botaoGerar = document.getElementById("gerar-avaliacao");
+  var janela = document.getElementById("modal-avaliacao");
+  var botaoCopiar = document.getElementById("modal-copiar");
+  var textoLink = document.getElementById("modal-link");
+
+  var qrcode = new QRCode(document.getElementById("qrcode"), {
+      width: 200,
+      height: 200,
+      colorDark: "#12286b",
+      colorLight: "#ffffff"
+  });
+
+  // PUXAR A FUNCAO DE GERACAO DE LINK
+  botaoGerar.onclick = function () {
+      botaoGerar.textContent = "GERANDO...";
+
+      fetch("/avaliacoes/gerar-link", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idUsuarioServer: idUsuario })
+      }).then(function (resposta) {
+          botaoGerar.textContent = "GERAR AVALIAÇÃO";
+
+          if (resposta.ok) {
+              resposta.json().then(function (resultado) {
+                  var link = `${window.location.origin}/avaliar.html?codigo=${resultado.codigo}`;
+                  textoLink.textContent = link;
+                  qrcode.makeCode(link);
+                  botaoCopiar.textContent = "COPIAR LINK";
+                  janela.classList.add("aberto");
+              });
+          } else {
+              alert("Não foi possível gerar a avaliação.");
+          }
+      });
+  };
+
+  botaoCopiar.onclick = function () {
+      navigator.clipboard.writeText(textoLink.textContent);
+      botaoCopiar.textContent = "LINK COPIADO!";
+      setTimeout(function () {
+          botaoCopiar.textContent = "COPIAR LINK";
+      }, 1800);
+  };
+
+  function fecharJanela() {
+      janela.classList.remove("aberto");
+  }
+
+  document.getElementById("modal-fechar").onclick = fecharJanela;
+
+  janela.onclick = function (evento) {
+      if (evento.target == janela) {
+          fecharJanela();
+      }
+  };
+
+  document.onkeydown = function (evento) {
+      if (evento.key == "Escape") {
+          fecharJanela();
+      }
+  };
+
+
+  // PEGANDO DADOS
+  fetch(`/painel/${idUsuario}`)
+      .then(function (resposta) {
+          if (resposta.ok) {
+              resposta.json().then(function (dados) {
+                  mostrarPainel(dados);
+              });
+          } else {
+              alert("Não foi possível carregar o seu painel.");
+          }
+      });
+
+
+  // PREENCHER TELA
+  function mostrarPainel(dados) {
+
+      // SIDEBAR
+      var primeiroNome = dados.nome.split(" ")[0].toUpperCase();
+      document.getElementById("perfil-nome").innerHTML = dados.nome;
+      document.getElementById("perfil-posicao").innerHTML = posicoes[dados.posicao];
+      document.getElementById("titulo-painel").innerHTML = `OLÁ, ${primeiroNome}`;
+
+      // KPI: quantidade de avaliações
+      document.getElementById("kpi-qtd").innerHTML = dados.qtdAvaliacoes;
+
+      if (dados.qtdAvaliacoes == 0) {
+          document.getElementById("kpi-media").innerHTML = "-";
+          document.getElementById("kpi-media-nota").innerHTML = "ainda sem avaliações";
+          document.getElementById("kpi-destaque").innerHTML = "-";
+          document.getElementById("kpi-destaque-nota").innerHTML = "ainda sem avaliações";
+          document.getElementById("insight-radar").innerHTML = "Copie o seu link e envie para quem joga com você.";
+          document.getElementById("insight-linha").innerHTML = "Quando chegarem avaliações, a sua evolução aparece aqui.";
+          return;
+      }
+
+      // KPI: média geral
+      var mediaGeral = dados.mediaGeral.toFixed(1).replace(".", ",");
+      document.getElementById("kpi-media").innerHTML = mediaGeral;
+
+      var evolucao = dados.evolucao;
+      var ultimo = evolucao[evolucao.length - 1];
+
+      if (evolucao.length > 1) {
+          var anterior = evolucao[evolucao.length - 2];
+          var diferenca = ultimo.media - anterior.media;
+          var diferencaTexto = diferenca.toFixed(1).replace(".", ",");
+          if (diferenca > 0) {
+              diferencaTexto = `+${diferencaTexto}`;
+          }
+          document.getElementById("kpi-media-nota").innerHTML = `${diferencaTexto} em relação a ${mesesLongos[anterior.mes - 1]}`;
+      } else {
+          document.getElementById("kpi-media-nota").innerHTML = "média de todas as avaliações";
+      }
+
+      // ARRAY DAS NOTAS DE CADA FUNDAMENTO
+      var notas = [dados.radar.saque, dados.radar.recepcao, dados.radar.levantamento, dados.radar.ataque, dados.radar.bloqueio, dados.radar.defesa];
+
+      var posMaior = 0;
+      var posMenor = 0;
+      for (var i = 1; i < notas.length; i++) {
+          if (notas[i] > notas[posMaior]) {
+              posMaior = i;
+          }
+          if (notas[i] < notas[posMenor]) {
+              posMenor = i;
+          }
+      }
+
+      var nomeMaior = fundamentos[posMaior];
+      var nomeMenor = fundamentos[posMenor];
+      var notaMaior = notas[posMaior].toFixed(1).replace(".", ",");
+      var notaMenor = notas[posMenor].toFixed(1).replace(".", ",");
+
+      // KPI: fundamento destaque e texto embaixo do radar
+      document.getElementById("kpi-destaque").innerHTML = nomeMaior.toUpperCase();
+      document.getElementById("kpi-destaque-nota").innerHTML = `nota ${notaMaior}, a sua maior`;
+      document.getElementById("insight-radar").innerHTML = `<strong>${nomeMaior}</strong> é o seu ponto forte (${notaMaior}). <strong>${nomeMenor}</strong> é o ponto a treinar (${notaMenor}).`;
+
+      // texto embaixo do gráfico de linha
+      if (evolucao.length > 1) {
+          var primeiro = evolucao[0];
+          var mediaPrimeiro = primeiro.media.toFixed(1).replace(".", ",");
+          var mediaUltimo = ultimo.media.toFixed(1).replace(".", ",");
+
+          var verbo = "ficou em";
+          if (ultimo.media > primeiro.media) {
+              verbo = "subiu de";
+          } else if (ultimo.media < primeiro.media) {
+              verbo = "caiu de";
+          }
+
+          document.getElementById("insight-linha").innerHTML = `Sua média ${verbo} <strong>${mediaPrimeiro}</strong> em ${mesesLongos[primeiro.mes - 1]} para <strong>${mediaUltimo}</strong> em ${mesesLongos[ultimo.mes - 1]}.`;
+      } else {
+          document.getElementById("insight-linha").innerHTML = `Você tem avaliações de um mês só, em ${mesesLongos[ultimo.mes - 1]}.`;
+      }
+
+      desenharRadar(notas);
+      desenharLinha(evolucao);
+  }
+
+
+  Chart.defaults.font.family = '"Helvetica Neue", Arial, sans-serif';
+  Chart.defaults.color = "#1f2a44";
+
+
+  function desenharRadar(notas) {
+
+      new Chart(document.getElementById("radar"), {
+          type: "radar",
+          data: {
+              labels: fundamentos,     
+              datasets: [{
+                  data: notas,        
+                  backgroundColor: "rgba(56, 182, 255, .30)",
+                  borderColor: "#1e3e87",
+                  borderWidth: 3,
+                  pointBackgroundColor: "#ffd75e",
+                  pointBorderColor: "#1e3e87",
+                  pointBorderWidth: 2,
+                  pointRadius: 5
+              }]
+          },
+          options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                  r: {
+                      min: 0,
+                      max: 10,
+                      ticks: { display: false, stepSize: 2.5 },
+                      grid: { color: "rgba(31, 42, 68, .14)" },
+                      angleLines: { color: "rgba(31, 42, 68, .14)" },
+                      pointLabels: { font: { size: 13, weight: "bold" } }
+                  }
+              },
+              plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                      backgroundColor: "#12286b",
+                      padding: 10,
+                      callbacks: {
+                          label: function (item) {
+                              var nota = item.parsed.r.toFixed(1).replace(".", ",");
+                              return ` Nota ${nota}`;
+                          }
+                      }
+                  }
+              }
+          }
+      });
+  }
+
+  function desenharLinha(evolucao) {
+
+      var meses = [];
+      var medias = [];
+      for (var i = 0; i < evolucao.length; i++) {
+          meses.push(mesesCurtos[evolucao[i].mes - 1]);
+          medias.push(evolucao[i].media);
+      }
+
+      new Chart(document.getElementById("linha"), {
+          type: "line",
+          data: {
+              labels: meses,
+              datasets: [{
+                  data: medias,
+                  fill: true,
+                  tension: 0.35,
+                  borderColor: "#1e3e87",
+                  borderWidth: 3,
+                  backgroundColor: "rgba(56, 182, 255, .25)",
+                  pointBackgroundColor: "#ffd75e",
+                  pointBorderColor: "#1e3e87",
+                  pointBorderWidth: 2,
+                  pointRadius: 5,
+                  pointHoverRadius: 7
+              }]
+          },
+          options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              layout: { padding: { top: 22, right: 8 } },
+              scales: {
+                  x: { grid: { display: false }, ticks: { font: { size: 13 } } },
+                  y: {
+                      min: 0,
+                      max: 10,
+                      ticks: {
+                          stepSize: 2,
+                          color: "rgba(31, 42, 68, .6)",
+                          callback: function (valor) {
+                              return valor.toFixed(1).replace(".", ",");
+                          }
+                      },
+                      grid: { color: "rgba(31, 42, 68, .14)" },
+                      border: { display: false }
+                  }
+              },
+              plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                      backgroundColor: "#12286b",
+                      padding: 10,
+                      callbacks: {
+                          label: function (item) {
+                              var media = item.parsed.y.toFixed(1).replace(".", ",");
+                              return ` Média ${media}`;
+                          }
+                      }
+                  }
+              }
+          },
+      });
+  }
+  </script>
+</body>
+</html>

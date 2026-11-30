@@ -1,0 +1,82 @@
+/* geral */
+:root {
+  --creme: #fff9f3;
+  --azul: #1e3e87;
+  --azul-escuro: #12286b;
+  --celeste: #38b6ff;
+  --amarelo: #ffd75e;
+  --laranja: #ff8a3d;
+  --noite: #0b1630;
+  --tinta: #1f2a44;
+  --fonte-titulo: "Anton", Impact, "Arial Narrow", sans-serif;
+  --sombra: 0 18px 40px rgba(18, 40, 107, .12);
+  --raio-sec: min(2vw, 28px);
+}
+
+* { box-sizing: border-box; }
+
+
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--creme);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  color: var(--tinta);
+}
+
+.botao-q {
+  margin-top: 20px;
+  padding: 14px 28px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: #fff;
+  background-color: var(--celeste);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: filter .2s ease, transform .2s ease;
+}
+.botao-q:hover { filter: brightness(1.08); transform: translateY(-1px); background-color: var(--azul); }
+
+.selo {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--amarelo);
+  color: var(--azul-escuro);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+/* secoes */
+.onde, .historias, .carrossel, .divulga, .quiz {
+  margin-top: calc(var(--raio-sec) * -1);
+  border-radius: var(--raio-sec) var(--raio-sec) 0 0;
+}
+.onde, .historias, .carrossel { padding-top: var(--raio-sec); }
+
+/* quadro */
+.quadro {
+  position: relative;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+.quadro > * { position: absolute; }
+.quadro img { display: block; }
+
+.titulo, .titulo-b, .titulo-c {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.texto-b, .texto-c {
+  margin: 0;
+  text-transform: uppercase;
+}

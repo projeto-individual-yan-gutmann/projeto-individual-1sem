@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avaliar jogador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/avaliar.css">
+</head>
+<body class="pagina-auth">
+  <main class="auth">
+
+    <!-- link inválido -->
+    <div id="area-erro" class="caixa-auth">
+      <div class="cartao">
+        <a class="volta-inicio" href="index.html" aria-label="Voltar ao início">
+          <img src="imagens/2a97ea96fab3d3ee7fd321038cc26297-removebg-preview-removebg-preview.png" alt="">
+        </a>
+        <img class="figura-estado" src="imagens/adesivos/kageyama-bloqueio.webp" alt="">
+        <h1 class="titulo-auth">LINK <br><span>INVÁLIDO</span></h1>
+        <p class="texto-auth">Este link não existe ou já foi usado. Peça para o jogador copiar o link de novo no painel.</p>
+        <p class="troca"><a class="link-auth" href="index.html">Ir para o início</a></p>
+      </div>
+    </div>
+
+    <!-- formulário -->
+    <div id="area-form" class="avaliacao">
+      <div class="avaliacao-miolo">
+
+        <aside class="lado">
+          <a class="lado-logo" href="index.html" aria-label="Voltar ao início">
+            <img src="imagens/2a97ea96fab3d3ee7fd321038cc26297-removebg-preview-removebg-preview.png" alt="">
+            <span>VÔLEI</span>
+          </a>
+          <div class="avatar">
+            <img src="imagens/adesivos/hinata-bola.webp" alt="">
+          </div>
+          <p class="lado-legenda">VOCÊ VAI AVALIAR</p>
+          <h1 class="lado-nome"><span id="nome"></span></h1>
+          <span class="selo" id="posicao"></span>
+        </aside>
+
+        <section class="formulario">
+          <h2 class="titulo-auth titulo-form">DÊ SUAS <br><span>NOTAS</span></h2>
+          <p class="texto-auth">Arraste de 0 a 10 em cada fundamento. Seja sincero: a nota ajuda o jogador a evoluir.</p>
+
+          <div class="notas">
+            <div class="nota">
+              <label for="saque">Saque</label>
+              <span class="valor">5</span>
+              <input type="range" id="saque" min="0" max="10" step="1" value="5" oninput="this.previousElementSibling.textContent = this.value">
+            </div>
+            <div class="nota">
+              <label for="recepcao">Recepção</label>
+              <span class="valor">5</span>
+              <input type="range" id="recepcao" min="0" max="10" step="1" value="5" oninput="this.previousElementSibling.textContent = this.value">
+            </div>
+            <div class="nota">
+              <label for="levantamento">Levantamento</label>
+              <span class="valor">5</span>
+              <input type="range" id="levantamento" min="0" max="10" step="1" value="5" oninput="this.previousElementSibling.textContent = this.value">
+            </div>
+            <div class="nota">
+              <label for="ataque">Ataque</label>
+              <span class="valor">5</span>
+              <input type="range" id="ataque" min="0" max="10" step="1" value="5" oninput="this.previousElementSibling.textContent = this.value">
+            </div>
+            <div class="nota">
+              <label for="bloqueio">Bloqueio</label>
+              <span class="valor">5</span>
+              <input type="range" id="bloqueio" min="0" max="10" step="1" value="5" oninput="this.previousElementSibling.textContent = this.value">
+            </div>
+            <div class="nota">
+              <label for="defesa">Defesa</label>
+              <span class="valor">5</span>
+              <input type="range" id="defesa" min="0" max="10" step="1" value="5" oninput="this.previousElementSibling.textContent = this.value">
+            </div>
+          </div>
+
+          <p id="erro-envio"></p>
+          <button class="botao-q botao-largo" onclick="enviar()">ENVIAR AVALIAÇÃO</button>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- obrigado -->
+    <div id="area-obrigado" class="caixa-auth">
+      <div class="cartao">
+        <a class="volta-inicio" href="index.html" aria-label="Voltar ao início">
+          <img src="imagens/2a97ea96fab3d3ee7fd321038cc26297-removebg-preview-removebg-preview.png" alt="">
+        </a>
+        <img class="figura-estado" src="imagens/adesivos/hinata-pulo.webp" alt="">
+        <h1 class="titulo-auth">OBRIGADO! <br><span>AVALIAÇÃO ENVIADA</span></h1>
+        <p class="texto-auth">Sua nota já foi registrada para o jogador.</p>
+        <p class="troca"><a class="link-auth" href="index.html">Ir para o início</a></p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    var codigoLink = window.location.search.replace("?codigo=", "");
+
+    function mostrar(area) {
+      document.getElementById("area-erro").style.display = "none";
+      document.getElementById("area-form").style.display = "none";
+      document.getElementById("area-obrigado").style.display = "none";
+      document.getElementById(area).style.display = "block";
+    }
+
+    // DESCOBRE O DONO DO LINK
+    fetch("/avaliacoes/jogador/" + codigoLink)
+      .then(function (resposta) {
+        if (resposta.ok) {
+          resposta.json().then(function (jogador) {
+            document.getElementById("nome").textContent = jogador.nome;
+            document.getElementById("posicao").textContent = jogador.posicao;
+            mostrar("area-form");
+          });
+        } else {
+          mostrar("area-erro");
+        }
+      })
+      .catch(function () {
+        mostrar("area-erro");
+      });
+
+    // ENVIAR AS NOTAS
+    function enviar() {
+      document.getElementById("erro-envio").textContent = "";
+
+      fetch("/avaliacoes/enviar/" + codigoLink, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          saqueServer: document.getElementById("saque").value,
+          recepcaoServer: document.getElementById("recepcao").value,
+          levantamentoServer: document.getElementById("levantamento").value,
+          ataqueServer: document.getElementById("ataque").value,
+          bloqueioServer: document.getElementById("bloqueio").value,
+          defesaServer: document.getElementById("defesa").value
+        })
+      }).then(function (resposta) {
+        if (resposta.ok) {
+          mostrar("area-obrigado");
+        } else {
+          resposta.text().then(function (texto) {
+            document.getElementById("erro-envio").textContent = texto;
+          });
+        }
+      });
+    }
+  </script>
+</body>
+</html>

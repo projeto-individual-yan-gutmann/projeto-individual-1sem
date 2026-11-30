@@ -1,0 +1,32 @@
+/* onde jogar */
+.onde { background: var(--azul); }
+.onde .quadro { aspect-ratio: 1016 / 403; }
+.moldura { left: 11.6%; top: 13.2%; width: 23.2%; }
+.moldura img { position: relative; z-index: 1; width: 100%; border-radius: 1.6cqw; }
+.moldura::before {
+  content: "";
+  position: absolute;
+  left: -1.2cqw; right: 2cqw; top: 3.6cqw; bottom: -.9cqw;
+  border: .55cqw solid var(--amarelo);
+  border-radius: 1.8cqw;
+}
+.titulo-b { left: 43.5%; top: 14.5%; width: 44%; font-size: 5.6cqw; line-height: .95; color: #fff; }
+.texto-b { left: 43.7%; top: 45%; width: 37%; font-size: 1.65cqw; line-height: 1.3; color: #fff; }
+.perso3 { left: 86.5%; top: 20.6%; width: 8.3%; }
+
+@media (max-width: 760px) {
+  .onde .quadro {
+    aspect-ratio: auto;
+    container-type: normal;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: 48px 20px 48px;
+    text-align: center;
+  }
+  .onde .quadro > * { position: static; width: auto; max-width: 100%; }
+  .titulo-b { font-size: 11vw; line-height: 1.15; text-align: center; }
+  .moldura::before { left: -10px; right: 12px; top: 18px; bottom: -8px; border-width: 4px; border-radius: 14px; }
+  .texto-b { font-size: 15px; line-height: 1.45; text-align: center; }
+}

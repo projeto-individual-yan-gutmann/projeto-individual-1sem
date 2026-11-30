@@ -1,0 +1,151 @@
+/* geral */
+html, body { height: 100%; margin: 0; }
+.pagina-auth { height: 100dvh; overflow: hidden; }
+
+.auth {
+  height: 100dvh;
+  display: flex;
+  padding: 24px 20px;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(56, 182, 255, .22), transparent 36%),
+    radial-gradient(circle at 6% 80%, rgba(255, 215, 94, .30), transparent 34%),
+    var(--creme);
+}
+
+/* cartao */
+.caixa-auth {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+}
+.caixa-auth.larga { max-width: 760px; }
+.caixa-auth::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  translate: -14px 14px;
+  border: 4px solid var(--amarelo);
+  border-radius: 28px;
+}
+
+.cartao {
+  position: relative;
+  z-index: 1;
+  padding: 32px clamp(22px, 5vw, 44px);
+  background: #fff;
+  border: 1px solid rgba(31, 42, 68, .12);
+  border-radius: 24px;
+  box-shadow: var(--sombra);
+}
+
+.volta-inicio {
+  position: absolute;
+  left: 26px;
+  top: -22px;
+  z-index: 2;
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35));
+}
+.volta-inicio img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .8s ease-in-out; }
+.volta-inicio:hover img { transform: rotate(360deg); }
+
+/* titulos */
+.titulo-auth {
+  margin: 0 0 8px;
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  font-size: 46px;
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--tinta);
+}
+.titulo-auth span { color: var(--celeste); }
+.texto-auth {
+  max-width: 420px;
+  margin: 0 auto 22px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--tinta);
+}
+
+/* campos */
+.campo { margin-bottom: 22px; }
+.campo label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--azul);
+}
+.campo input, .campo select {
+  width: 100%;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--tinta);
+  background: var(--creme);
+  border: 2px solid rgba(31, 42, 68, .14);
+  border-radius: 14px;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.campo input::placeholder { color: rgba(31, 42, 68, .45); }
+.campo input:hover, .campo select:hover { border-color: var(--celeste); }
+.campo input:focus, .campo select:focus {
+  outline: none;
+  border-color: var(--celeste);
+  background: #eef8ff;
+  box-shadow: 0 0 0 4px rgba(56, 182, 255, .2);
+}
+
+.campo select {
+  appearance: none;
+  padding-right: 44px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' fill='none' stroke='%231e3e87' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+
+/* cadastro em duas colunas */
+.grade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+}
+.grade .inteiro { grid-column: 1 / -1; }
+
+/* botao e links */
+.botao-largo { width: 100%; margin-top: 4px; padding: 15px 28px; }
+
+.link-auth {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--azul);
+  text-decoration: underline;
+  text-decoration-color: var(--laranja);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color .2s ease;
+}
+.link-auth:hover { color: var(--celeste); }
+
+.troca { margin: 18px 0 0; font-size: 14px; text-align: center; color: var(--tinta); }
+
+/* celular */
+@media (max-width: 640px) {
+  .auth { padding-left: 16px; padding-right: 22px; }
+  .caixa-auth::before { translate: -8px 10px; }
+  .cartao { padding-top: 20px; padding-bottom: 20px; }
+  .volta-inicio { left: 18px; top: -20px; width: 48px; height: 48px; }
+  .texto-auth { display: none; }
+  .titulo-auth { font-size: 30px; margin-bottom: 14px; }
+  .titulo-auth br { display: none; }
+  .grade { grid-template-columns: 1fr; }
+  .campo { margin-bottom: 16px; }
+}

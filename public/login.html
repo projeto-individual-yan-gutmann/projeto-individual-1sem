@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Login | Vôlei</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="pagina-auth">
+  <main class="auth">
+    <div class="caixa-auth">
+      <div class="cartao">
+        <a class="volta-inicio" href="index.html" aria-label="Voltar ao início">
+          <img src="imagens/2a97ea96fab3d3ee7fd321038cc26297-removebg-preview-removebg-preview.png" alt="">
+        </a>
+
+        <h1 class="titulo-auth">BEM-VINDO<br><span>DE VOLTA</span></h1>
+        <p class="texto-auth">Entre na sua conta para voltar à quadra e continuar de onde parou.</p>
+
+        <form id="form-login" novalidate>
+          <div class="campo">
+            <label for="login-email">E-mail</label>
+            <input type="email" id="login-email" placeholder="voce@email.com" autocomplete="email">
+          </div>
+
+          <div class="campo">
+            <label for="login-senha">Senha</label>
+            <input type="password" id="login-senha" placeholder="Sua senha" autocomplete="current-password">
+          </div>
+
+          <button type="submit" class="botao-q botao-largo">ENTRAR</button>
+        </form>
+
+        <p class="troca">Ainda não tem conta? <a class="link-auth" href="cadastro.html">Cadastre-se</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+  function entrar(evento) {
+      evento.preventDefault();
+
+      fetch("/usuarios/autenticar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+              emailServer: document.getElementById("login-email").value,
+              senhaServer: document.getElementById("login-senha").value
+          })
+      }).then(function (resposta) {
+          if (resposta.ok) {
+              resposta.json().then(function (usuario) {
+                  sessionStorage.ID_USUARIO = usuario.id;
+                  sessionStorage.NOME_USUARIO = usuario.nome;
+                  sessionStorage.EMAIL_USUARIO = usuario.email;
+                  sessionStorage.POSICAO_USUARIO = usuario.posicao;
+                  window.location = "dashboard/dashboard.html";
+              });
+          } else {
+              resposta.text().then(function (texto) {
+                  alert(texto);
+              });
+          }
+      });
+  }
+
+  document.getElementById("form-login").onsubmit = entrar;
+  </script>
+</body>
+</html>
