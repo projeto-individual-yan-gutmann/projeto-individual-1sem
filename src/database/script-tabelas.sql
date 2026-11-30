@@ -1,10 +1,7 @@
--- banco de dados do site de volei (MySQL)
 
-DROP DATABASE IF EXISTS volei;
 CREATE DATABASE volei;
 USE volei;
 
--- usuarios: login e cadastro
 CREATE TABLE usuario (
     idUsuario INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100) NOT NULL,
@@ -15,7 +12,6 @@ CREATE TABLE usuario (
     CONSTRAINT chkPosicao CHECK (posicao IN ('levantador', 'ponteiro', 'central', 'oposto', 'libero', 'nao-sei'))
 );
 
--- avaliacoes: cada linha e uma avaliacao enviada por um colega (notas de 0 a 10)
 CREATE TABLE avaliacao (
     idAvaliacao INT PRIMARY KEY AUTO_INCREMENT,
     fkUsuario INT NOT NULL,
@@ -33,12 +29,10 @@ CREATE TABLE avaliacao (
     )
 );
 
--- link de avaliacao de uso unico: cada clique em copiar link gera um codigo novo
-CREATE TABLE IF NOT EXISTS linkAvaliacao (
+CREATE TABLE linkAvaliacao (
     idLink INT PRIMARY KEY AUTO_INCREMENT,
     codigo VARCHAR(40) NOT NULL UNIQUE,
     fkUsuario INT NOT NULL,
     usado TINYINT NOT NULL DEFAULT 0,
     dtCriacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fkLinkUsuario FOREIGN KEY (fkUsuario) REFERENCES usuario (idUsuario) ON DELETE CASCADE
-);
+    CONSTRAINT fkLinkUsuario FOREIGN KEY (fkUsuario) REFERENCES usuario (idUsuario))
